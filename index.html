@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Studio — Custom QR Code Creator</title>
+  <meta name="description" content="Design custom QR codes with your own colors, dot styles, gradients and a logo in the middle. Export as PNG or SVG." />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔳</text></svg>" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-mark">🔳</span>
+      <div>
+        <h1>QR Studio</h1>
+        <p>Design, brand &amp; export custom QR codes</p>
+      </div>
+    </div>
+    <button id="themeToggle" class="ghost-btn" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+  </header>
+
+  <main class="layout">
+    <!-- ============ CONTROLS ============ -->
+    <section class="panel controls" aria-label="Controls">
+
+      <!-- Content -->
+      <details open class="group">
+        <summary>Content</summary>
+        <div class="group-body">
+          <label class="field">
+            <span>Type</span>
+            <select id="contentType">
+              <option value="url">Website / URL</option>
+              <option value="text">Plain text</option>
+              <option value="email">Email</option>
+              <option value="tel">Phone</option>
+              <option value="sms">SMS</option>
+              <option value="wifi">Wi-Fi</option>
+            </select>
+          </label>
+
+          <div id="dynamicFields"><!-- filled by JS --></div>
+        </div>
+      </details>
+
+      <!-- Dots -->
+      <details open class="group">
+        <summary>Dots</summary>
+        <div class="group-body">
+          <label class="field">
+            <span>Style</span>
+            <select id="dotsType">
+              <option value="square">Square</option>
+              <option value="rounded" selected>Rounded</option>
+              <option value="dots">Dots</option>
+              <option value="classy">Classy</option>
+              <option value="classy-rounded">Classy rounded</option>
+              <option value="extra-rounded">Extra rounded</option>
+            </select>
+          </label>
+
+          <div class="field">
+            <span>Fill</span>
+            <div class="seg" id="dotsFillMode" role="tablist">
+              <button type="button" data-mode="single" class="active">Solid</button>
+              <button type="button" data-mode="gradient">Gradient</button>
+            </div>
+          </div>
+
+          <label class="field color-field">
+            <span id="dotsColorLabel">Color</span>
+            <input type="color" id="dotsColor" value="#1a1a2e" />
+          </label>
+
+          <div class="gradient-only" id="dotsGradientControls" hidden>
+            <label class="field color-field">
+              <span>Color 2</span>
+              <input type="color" id="dotsColor2" value="#7b2ff7" />
+            </label>
+            <label class="field">
+              <span>Direction</span>
+              <select id="dotsGradientType">
+                <option value="linear">Linear</option>
+                <option value="radial">Radial</option>
+              </select>
+            </label>
+            <label class="field range-field">
+              <span>Angle <b id="dotsRotationVal">0°</b></span>
+              <input type="range" id="dotsRotation" min="0" max="360" value="0" />
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <!-- Corners -->
+      <details class="group">
+        <summary>Corners</summary>
+        <div class="group-body">
+          <label class="field">
+            <span>Corner frame</span>
+            <select id="cornerSquareType">
+              <option value="">Match dots</option>
+              <option value="square">Square</option>
+              <option value="dot">Dot</option>
+              <option value="extra-rounded">Extra rounded</option>
+            </select>
+          </label>
+          <label class="field color-field">
+            <span>Frame color</span>
+            <input type="color" id="cornerSquareColor" value="#1a1a2e" />
+          </label>
+          <label class="field">
+            <span>Corner dot</span>
+            <select id="cornerDotType">
+              <option value="">Match dots</option>
+              <option value="square">Square</option>
+              <option value="dot">Dot</option>
+            </select>
+          </label>
+          <label class="field color-field">
+            <span>Dot color</span>
+            <input type="color" id="cornerDotColor" value="#7b2ff7" />
+          </label>
+        </div>
+      </details>
+
+      <!-- Background -->
+      <details class="group">
+        <summary>Background</summary>
+        <div class="group-body">
+          <label class="field checkbox-field">
+            <input type="checkbox" id="bgTransparent" />
+            <span>Transparent background</span>
+          </label>
+          <label class="field color-field" id="bgColorField">
+            <span>Color</span>
+            <input type="color" id="bgColor" value="#ffffff" />
+          </label>
+        </div>
+      </details>
+
+      <!-- Logo -->
+      <details class="group">
+        <summary>Logo</summary>
+        <div class="group-body">
+          <div class="field">
+            <span>Center image</span>
+            <div class="upload-row">
+              <input type="file" id="logoInput" accept="image/*" hidden />
+              <button type="button" class="soft-btn" id="logoBtn">Upload logo</button>
+              <button type="button" class="soft-btn danger" id="logoClear" hidden>Remove</button>
+            </div>
+          </div>
+          <label class="field range-field">
+            <span>Size <b id="logoSizeVal">40%</b></span>
+            <input type="range" id="logoSize" min="10" max="60" value="40" />
+          </label>
+          <label class="field range-field">
+            <span>Padding <b id="logoMarginVal">6px</b></span>
+            <input type="range" id="logoMargin" min="0" max="30" value="6" />
+          </label>
+          <label class="field checkbox-field">
+            <input type="checkbox" id="hideBgDots" checked />
+            <span>Hide dots behind logo</span>
+          </label>
+        </div>
+      </details>
+
+      <!-- Advanced -->
+      <details class="group">
+        <summary>Size &amp; quality</summary>
+        <div class="group-body">
+          <label class="field range-field">
+            <span>Export size <b id="sizeVal">1000px</b></span>
+            <input type="range" id="qrSize" min="200" max="2000" step="50" value="1000" />
+          </label>
+          <label class="field range-field">
+            <span>Quiet zone <b id="marginVal">20px</b></span>
+            <input type="range" id="qrMargin" min="0" max="80" value="20" />
+          </label>
+          <label class="field">
+            <span>Error correction</span>
+            <select id="ecLevel">
+              <option value="L">Low (7%)</option>
+              <option value="M">Medium (15%)</option>
+              <option value="Q">Quartile (25%)</option>
+              <option value="H" selected>High (30%) — best with logo</option>
+            </select>
+          </label>
+        </div>
+      </details>
+
+      <!-- Presets -->
+      <details class="group">
+        <summary>Quick presets</summary>
+        <div class="group-body">
+          <div class="presets" id="presets"><!-- filled by JS --></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ PREVIEW ============ -->
+    <section class="panel preview" aria-label="Preview">
+      <div class="canvas-wrap">
+        <div id="qrCanvas" class="qr-canvas"></div>
+      </div>
+      <div class="export-row">
+        <select id="exportFormat">
+          <option value="png">PNG</option>
+          <option value="svg">SVG (vector)</option>
+          <option value="jpeg">JPEG</option>
+          <option value="webp">WebP</option>
+        </select>
+        <button id="downloadBtn" class="primary-btn">⬇ Download</button>
+        <button id="copyBtn" class="soft-btn">Copy PNG</button>
+      </div>
+      <p class="hint" id="statusHint">Tip: keep good contrast and error-correction High when using a logo.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Built with <a href="https://github.com/kozakdenys/qr-code-styling" target="_blank" rel="noopener">qr-code-styling</a>. Runs 100% in your browser — nothing is uploaded.
+  </footer>
+
+  <!-- QR library (CDN with fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+  <script>
+    if (typeof QRCodeStyling === 'undefined') {
+      document.write('<script src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"><\/script>');
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
